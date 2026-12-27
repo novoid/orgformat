@@ -29,11 +29,10 @@ class OrgFormat(object):
     mode syntax elements like links, time-stamps, or date-stamps.
     """
 
-    # FIXXME: this regular expression contains only English and German weekday names so far.
-    # If this gets an issue, replace weekdays with 2-3 arbitrary characters or similar.
+    # Accept localized weekday abbreviations without relying on the process locale.
     SINGLE_ORGMODE_TIMESTAMP = r"([<\[]" + \
         r"([12]\d\d\d)-([012345]\d)-([012345]\d)" + \
-        r"( (Mon|Tue|Wed|Thu|Fri|Sat|Sun|Mo|Di|Mi|Do|Fr|Sa|So|Mon|Die|Mit|Don|Fre|Sam|Son))?" + \
+        r"( ([^\W\d_]{2,3}))?" + \
         r"( (([01]\d)|(20|21|22|23)):([012345]\d))?" + \
         r"[>\]])"
     TIMESTAMP_MATCH_GROUPS = 12
@@ -54,8 +53,7 @@ class OrgFormat(object):
         OrgFormat.orgmode_timestamp_to_datetime('<1980-12-31 Wed 23:59>')
         -> datetime.datetime(1980, 12, 31, 23, 59, 0, tzinfo=None)
 
-        FIXXME: this function should be modified so that '<1980-12-31 23:59>'
-        with a missing day of week is accepted as well.
+        The optional two- or three-letter weekday is ignored when computing the date.
 
         @param orgtime: '<YYYY-MM-DD Sun HH:MM>' or an inactive one
         @param return: date time object
