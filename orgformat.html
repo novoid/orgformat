@@ -255,8 +255,7 @@ input&nbsp;string.<br>
 <a href="#OrgFormat">OrgFormat</a>.<a href="#OrgFormat-orgmode_timestamp_to_datetime">orgmode_timestamp_to_datetime</a>('&lt;1980-12-31&nbsp;Wed&nbsp;23:59&gt;')<br>
 -&gt;&nbsp;datetime.datetime(1980,&nbsp;12,&nbsp;31,&nbsp;23,&nbsp;59,&nbsp;0,&nbsp;tzinfo=None)<br>
 &nbsp;<br>
-FIXXME:&nbsp;this&nbsp;function&nbsp;should&nbsp;be&nbsp;modified&nbsp;so&nbsp;that&nbsp;'&lt;1980-12-31&nbsp;23:59&gt;'<br>
-with&nbsp;a&nbsp;missing&nbsp;day&nbsp;of&nbsp;week&nbsp;is&nbsp;accepted&nbsp;as&nbsp;well.<br>
+The&nbsp;optional&nbsp;two-&nbsp;or&nbsp;three-letter&nbsp;weekday&nbsp;is&nbsp;ignored&nbsp;when&nbsp;computing&nbsp;the&nbsp;date.<br>
 &nbsp;<br>
 @param&nbsp;orgtime:&nbsp;'&lt;YYYY-MM-DD&nbsp;Sun&nbsp;HH:MM&gt;'&nbsp;or&nbsp;an&nbsp;inactive&nbsp;one<br>
 @param&nbsp;return:&nbsp;date&nbsp;time&nbsp;<a href="builtins.html#object">object</a></span></dd></dl>
@@ -323,11 +322,11 @@ Data descriptors defined here:<br>
 Data and other attributes defined here:<br>
 <dl><dt><strong>ISODATETIME_REGEX</strong> = re.compile('([12]\\d\\d\\d-[012345]\\d?-([012345...(\\d\\d?[:.][012345]\\d?)([:.][012345]\\d?)?))?')</dl>
 
-<dl><dt><strong>ORGMODE_TIMESTAMP_RANGE_REGEX</strong> = re.compile('([&lt;\\[]([12]\\d\\d\\d)-([012345]\\d)...|22|23)):([012345]\\d))?[&gt;\\]])-(-)?([&lt;\\[]([12])</dl>
+<dl><dt><strong>ORGMODE_TIMESTAMP_RANGE_REGEX</strong> = re.compile('([&lt;\\[]([12]\\d\\d\\d)-([012345]\\d)...012345]\\d)-([012345]\\d)( ([^\\W\\d_]{2,3}))?( )</dl>
 
 <dl><dt><strong>ORGMODE_TIMESTAMP_REGEX</strong> = re.compile('([&lt;\\[]([12]\\d\\d\\d)-([012345]\\d)...[01]\\d)|(20|21|22|23)):([012345]\\d))?[&gt;\\]])$')</dl>
 
-<dl><dt><strong>SINGLE_ORGMODE_TIMESTAMP</strong> = r'([&lt;\[]([12]\d\d\d)-([012345]\d)-([012345]\d)( (M...)?( (([01]\d)|(20|21|22|23)):([012345]\d))?[&gt;\]])'</dl>
+<dl><dt><strong>SINGLE_ORGMODE_TIMESTAMP</strong> = r'([&lt;\[]([12]\d\d\d)-([012345]\d)-([012345]\d)( ([...)?( (([01]\d)|(20|21|22|23)):([012345]\d))?[&gt;\]])'</dl>
 
 <dl><dt><strong>TIMESTAMP_MATCH_GROUPS</strong> = 12</dl>
 

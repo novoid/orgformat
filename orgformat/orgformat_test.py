@@ -30,8 +30,20 @@ class TestOrgFormat(unittest.TestCase):
             OrgFormat.orgmode_timestamp_to_datetime('foobar')
         with self.assertRaises(TimestampParseException):
             OrgFormat.orgmode_timestamp_to_datetime('<1980-12-31 12>')
-        with self.assertRaises(TimestampParseException):
-            OrgFormat.orgmode_timestamp_to_datetime('<1980-12-31 Bla>')
+
+    def test_localized_weekdays(self):
+        self.assertEqual(OrgFormat.orgmode_timestamp_to_datetime(
+            '<1980-12-31 mié 23:59>'), datetime.datetime(1980, 12, 31, 23, 59))
+        self.assertEqual(OrgFormat.orgmode_timestamp_to_datetime(
+            '[1980-12-31 週三]'), datetime.datetime(1980, 12, 31))
+        self.assertEqual(OrgFormat.apply_timedelta_to_org_timestamp(
+            '<1980-12-31 ср 23:00>--<1981-01-01 jeu 00:30>', 1),
+            '<1981-01-01 Thu 00:00>--<1981-01-01 Thu 01:30>')
+
+    def test_invalid_weekdays(self):
+        for weekday in ('W', 'Weds', 'W3d', 'W_d', 'We.'):
+            with self.subTest(weekday=weekday), self.assertRaises(TimestampParseException):
+                OrgFormat.orgmode_timestamp_to_datetime(f'<1980-12-31 {weekday}>')
 
     def test_apply_timedelta_to_org_timestamp(self):
         self.assertEqual(OrgFormat.apply_timedelta_to_org_timestamp(
