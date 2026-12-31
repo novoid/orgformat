@@ -10,6 +10,15 @@ from orgformat import OrgFormat, TimestampParseException
 
 class TestOrgFormat(unittest.TestCase):
 
+    def test_invalid_dates_raise_timestamp_parse_exception(self):
+        with self.assertRaises(TimestampParseException):
+            OrgFormat.orgmode_timestamp_to_datetime('<2020-02-30 Sun>')
+        with self.assertRaises(TimestampParseException):
+            OrgFormat.strdate('2020-02-30')
+        for stamp in ('2020-02-30', '2020-01-01 25:00', '2020-02-30 00:00:00'):
+            with self.subTest(stamp=stamp), self.assertRaises(TimestampParseException):
+                OrgFormat.parse_extended_iso_datetime(stamp)
+
     def test_orgmode_timestamp_to_datetime(self):
         self.assertEqual(OrgFormat.orgmode_timestamp_to_datetime(
             '<1980-12-31 Wed 23:59>'),
@@ -334,6 +343,12 @@ class TestOrgFormat(unittest.TestCase):
                          '[[file:foo/bar/some file.pdf][my description]]')
 
     def test_mailto_link(self):
+        for contact in (' Bob <bob@example.com> ', 'Bob <bob@example.com'):
+            self.assertEqual(OrgFormat.mailto_link(contact),
+                             '[[mailto:bob@example.com][Bob]]')
+        for contact in (' <bob@example.com> ', ' bob@example.com '):
+            self.assertEqual(OrgFormat.mailto_link(contact),
+                             '[[mailto:bob@example.com][bob@example.com]]')
 
         self.assertEqual(OrgFormat.mailto_link('Bob Bobby <bob.bobby@example.com>'),
                          '[[mailto:bob.bobby@example.com][Bob Bobby]]')
