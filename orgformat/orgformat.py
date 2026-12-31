@@ -74,7 +74,10 @@ class OrgFormat(object):
         hour = int(components.group(8) or "0")
         minute = int(components.group(11) or "0")
 
-        return datetime.datetime(year, month, day, hour, minute, 0)
+        try:
+            return datetime.datetime(year, month, day, hour, minute, 0)
+        except ValueError as exc:
+            raise TimestampParseException(str(exc)) from exc
 
     @staticmethod
     def apply_timedelta_to_org_timestamp(orgtime: str, deltahours: Union[int, float]) -> str:
@@ -315,8 +318,11 @@ class OrgFormat(object):
                                                   'is an invalid date/time.')
             elif components.group(1):
                 # found %Y-%m-%d
-                tuple_date = time.strptime(components.group(1),
-                                           "%Y-%m-%d")
+                try:
+                    tuple_date = time.strptime(components.group(1),
+                                               "%Y-%m-%d")
+                except ValueError as exc:
+                    raise TimestampParseException(str(exc)) from exc
                 return OrgFormat.date(tuple_date, show_time=show_time, inactive=inactive, repeater_or_delay=repeater_or_delay)
         else:
             raise TimestampParseException('The provided date string does not match ' +
@@ -344,19 +350,22 @@ class OrgFormat(object):
 
         components = re.match(OrgFormat.ISODATETIME_REGEX, datetime_string)
         if components:
-            if components.group(1) and components.group(5) and components.group(6):
-                # found %Y-%m-%d %H:%M:%S
-                return time.strptime(components.group(1) + 'T' +
-                                     components.group(4).replace(':', '.'),
-                                     "%Y-%m-%dT%H.%M.%S")
-            if components.group(1) and components.group(5):
-                # found %Y-%m-%d %H:%M
-                return time.strptime(components.group(1) + 'T' +
-                                     components.group(5).replace(':', '.'),
-                                     "%Y-%m-%dT%H.%M")
-            elif components.group(1):
-                # found %Y-%m-%d
-                return time.strptime(components.group(1), "%Y-%m-%d")
+            try:
+                if components.group(1) and components.group(5) and components.group(6):
+                    # found %Y-%m-%d %H:%M:%S
+                    return time.strptime(components.group(1) + 'T' +
+                                         components.group(4).replace(':', '.'),
+                                         "%Y-%m-%dT%H.%M.%S")
+                if components.group(1) and components.group(5):
+                    # found %Y-%m-%d %H:%M
+                    return time.strptime(components.group(1) + 'T' +
+                                         components.group(5).replace(':', '.'),
+                                         "%Y-%m-%dT%H.%M")
+                elif components.group(1):
+                    # found %Y-%m-%d
+                    return time.strptime(components.group(1), "%Y-%m-%d")
+            except ValueError as exc:
+                raise TimestampParseException(str(exc)) from exc
         else:
             raise TimestampParseException('The provided date string does not match ' +
                                           'the required format for %Y-%M-%D (%H.%M(.%S)): ' +
@@ -462,11 +471,12 @@ class OrgFormat(object):
         @return: Org mode mailto email link
         """
 
+        contact_mail_string = contact_mail_string.strip()
         delimiter = contact_mail_string.find("<")
         if delimiter != -1:
             name = contact_mail_string[:delimiter].strip()
-            mail = contact_mail_string[delimiter + 1:][:-1].strip()
-            if delimiter == 0:
+            mail = contact_mail_string[delimiter + 1:].partition(">")[0].strip()
+            if not name:
                 return OrgFormat.link("mailto:" + mail,
                                       description=mail,
                                       replacespaces=False)
